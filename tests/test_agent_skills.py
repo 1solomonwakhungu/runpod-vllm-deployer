@@ -164,9 +164,12 @@ def test_documented_commands_match_live_help() -> None:
         assert expected_options <= set(re.findall(r"--[a-z][a-z0-9-]*", content))
 
 
-def test_release_is_the_only_github_workflow() -> None:
+def test_expected_github_workflows() -> None:
     workflow_dir = ROOT / ".github/workflows"
-    assert sorted(path.name for path in workflow_dir.iterdir()) == ["release.yml"]
+    assert sorted(path.name for path in workflow_dir.iterdir()) == [
+        "indexnow.yml",
+        "release.yml",
+    ]
 
 
 def test_readme_keeps_removed_content_absent() -> None:
