@@ -7,12 +7,11 @@ import { steps, type Step } from "@/content";
 import { cn } from "@/lib/utils";
 
 function useIsDesktop() {
-  const [desktop, setDesktop] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
-  );
+  const [desktop, setDesktop] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
     const update = () => setDesktop(query.matches);
+    update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);

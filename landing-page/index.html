@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RunPod vLLM Deployer: plan, deploy and tear down vLLM on RunPod GPUs</title>
+    <title>RunPod vLLM Deployer: Open-Source CLI for OpenAI-Compatible vLLM on RunPod GPUs</title>
     <meta
       name="description"
-      content="A Python CLI and agent skill for OpenAI-compatible vLLM servers on RunPod GPU Pods. Offline plans, confirmation before anything billable, readiness checks, a smoke test, and teardown that verifies the Pod is gone."
+      content="$0 open-source Python CLI and AI coding-agent skill to deploy OpenAI-compatible vLLM servers on RunPod REST v2 GPU Pods. Offline dry-run plan, billable confirmation gate, readiness and smoke tests, and verified GPU teardown."
     />
     <meta name="theme-color" content="#09090b" />
     <link rel="canonical" href="https://vllm.harlo.dev/" />
@@ -17,10 +17,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="RunPod vLLM Deployer" />
     <meta property="og:url" content="https://vllm.harlo.dev/" />
-    <meta property="og:title" content="RunPod vLLM Deployer" />
+    <meta property="og:title" content="RunPod vLLM Deployer: Safe CLI for vLLM on RunPod GPUs" />
     <meta
       property="og:description"
-      content="Plan offline, approve, deploy, check readiness, smoke test, and verify teardown of vLLM servers on RunPod GPU Pods."
+      content="$0 Apache-2.0 CLI and agent skill for OpenAI-compatible vLLM on RunPod REST v2: offline plan, confirmation gate, readiness checks, smoke test, and verified teardown."
     />
     <meta property="og:image" content="https://vllm.harlo.dev/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -30,15 +30,120 @@
       content="RunPod vLLM Deployer: plan, deploy, wait, smoke-test, destroy"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="RunPod vLLM Deployer" />
+    <meta name="twitter:title" content="RunPod vLLM Deployer: Safe CLI for vLLM on RunPod GPUs" />
     <meta
       name="twitter:description"
-      content="Plan offline, approve, deploy, check readiness, smoke test, and verify teardown of vLLM servers on RunPod GPU Pods."
+      content="$0 Apache-2.0 CLI and agent skill for OpenAI-compatible vLLM on RunPod REST v2: offline plan, confirmation gate, readiness checks, smoke test, and verified teardown."
     />
     <meta name="twitter:image" content="https://vllm.harlo.dev/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://vllm.harlo.dev/#software",
+            "name": "RunPod vLLM Deployer",
+            "alternateName": ["runpod-vllm", "runpod-vllm-deployer"],
+            "description": "$0 open-source Python CLI (httpx + typer, zero daemon, zero SSH) and portable AI coding-agent skill for deploying and tearing down OpenAI-compatible vLLM servers on RunPod REST v2 GPU Pods with offline dry-run plans, interactive billable confirmation gates, readiness and smoke tests, and verified teardown.",
+            "url": "https://vllm.harlo.dev/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Python 3.11+",
+            "softwareVersion": "0.2.0",
+            "dateModified": "2026-12-12",
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "downloadUrl": "https://pypi.org/project/runpod-vllm-deployer/",
+            "installUrl": "https://pypi.org/project/runpod-vllm-deployer/",
+            "codeRepository": "https://github.com/1solomonwakhungu/runpod-vllm-deployer",
+            "softwareRequirements": "Python 3.11+",
+            "featureList": [
+              "Offline dry-run plan with redacted RunPod REST v2 payload (no API key or network call)",
+              "Interactive billable confirmation gate before deploy and destructive confirmation before destroy",
+              "RunPod REST API v2 native with automatic v1-to-v2 state migration and HTTP 429 retries",
+              "Automated /health and /v1/models readiness waiting plus deterministic 4-token /v1/chat/completions smoke test",
+              "Verified RunPod GPU teardown polling until HTTP 404 or TERMINATED before deleting mode-0600 local state",
+              "9 built-in GPU profiles (RTX4090, RTX5090, A6000, A40, L40S, A100, H100, H200, B200) plus raw --gpu-type-id override",
+              "Portable runpod-vllm-gpu-deploy AI coding-agent skill with hard approval boundaries"
+            ],
+            "author": {
+              "@type": "Person",
+              "name": "Solomon Wakhungu",
+              "url": "https://harlo.dev"
+            },
+            "sameAs": [
+              "https://github.com/1solomonwakhungu/runpod-vllm-deployer",
+              "https://pypi.org/project/runpod-vllm-deployer/",
+              "https://skills.sh/1solomonwakhungu/runpod-vllm-deployer",
+              "https://harlo.dev"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://vllm.harlo.dev/#faq-schema",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How much does RunPod vLLM Deployer cost?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "RunPod vLLM Deployer is $0, free, and open source under the Apache-2.0 license. There are no seat fees, platform markups, or hosted control planes. You pay only standard RunPod GPU Pod rates directly to RunPod while your Pod is running."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I deploy vLLM on RunPod via CLI safely without unexpected spend?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Start with runpod-vllm plan, which runs completely offline with no RUNPOD_API_KEY and no network call. It validates your Hugging Face model ID, GPU profile or raw --gpu-type-id, tensor-parallel divisibility, disk and context bounds, and pinned container image tag, then prints the exact redacted RunPod REST v2 payload. Only runpod-vllm deploy creates a billable Pod, and it prompts for confirmation unless you explicitly pass --yes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does verified RunPod GPU teardown prevent leaked GPU billing?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Immediately after POST /pods returns a Pod ID, the CLI writes .runpod-vllm-state.json atomically with mode 0600 and zero stored credentials. When you run runpod-vllm destroy, it sends DELETE /pods/{id} and polls RunPod until the API returns HTTP 404 or TERMINATED before deleting local state. If state writing fails during deploy, the CLI prints an explicit destroy --pod-id recovery command."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why use dedicated RunPod GPU Pods instead of RunPod Serverless vLLM?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Dedicated GPU Pods eliminate cold-start latency once weights are loaded, expose every vllm serve flag directly (quantization, KV cache dtype, tensor parallelism across 1 to 8 GPUs, reasoning parsers, pinned container images), and give predictable hourly RunPod rates. If your workload is intermittent and you need scale-to-zero, RunPod Serverless vLLM is usually a better fit."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does RunPod vLLM Deployer compare to SkyPilot, Modal, Baseten, or raw runpodctl?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "RunPod vLLM Deployer is a focused safe GPU deployment CLI for self-hosting open weights LLMs on RunPod: two Python dependencies (httpx and typer), zero daemon, zero SSH, RunPod REST API v2 native, built-in /health and /v1/models waiting, a deterministic 4-token OpenAI-compatible smoke test, and verified teardown. Choose SkyPilot if you need multi-cloud orchestration, or Modal/Baseten/Replicate if you want fully managed autoscaling."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can Claude Code or other AI coding agents use RunPod vLLM Deployer safely?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Install the portable Agent Skill with npx skills add 1solomonwakhungu/runpod-vllm-deployer --skill runpod-vllm-gpu-deploy. The skill enforces the same plan-first workflow, keeps validation offline, forbids inferring consent from --yes, and requires explicit current user authorization before billable deploy or destructive destroy."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

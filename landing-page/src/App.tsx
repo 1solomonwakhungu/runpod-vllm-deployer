@@ -25,15 +25,21 @@ import {
   callEndpointCurl,
   callEndpointPython,
   commands,
+  comparisonRows,
   exitCodes,
+  faqItems,
   gpus,
+  installPypi,
   installSkill,
   installSource,
   installWheel,
   links,
   safeguards,
   skillRules,
+  specRows,
+  UPDATED_LABEL,
   VERSION,
+  whenToUseOthers,
 } from "@/content";
 
 const safeguardIcons = {
@@ -95,8 +101,10 @@ function Header() {
         </a>
         <nav aria-label="Sections" className="ml-auto hidden items-center gap-1 text-sm md:flex">
           {[
+            ["#specs", "Specs"],
             ["#lifecycle", "Lifecycle"],
-            ["#safety", "Safety"],
+            ["#compare", "Compare"],
+            ["#faq", "FAQ"],
             ["#agents", "Agent skill"],
             ["#install", "Install"],
           ].map(([href, label]) => (
@@ -137,7 +145,7 @@ function Hero() {
             <Badge variant="safe" className="rounded-full font-mono">
               v{VERSION}
             </Badge>
-            Python 3.11+ · Apache-2.0
+            $0 Open Source · Apache-2.0 · {UPDATED_LABEL}
             <ArrowRight aria-hidden className="size-3 transition-transform duration-150 group-hover/pill:translate-x-0.5" />
           </a>
 
@@ -145,9 +153,10 @@ function Hero() {
             vLLM on RunPod GPUs, with a teardown you can <span className="text-lime-400">verify</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-pretty text-zinc-400 sm:text-lg">
-            <span className="text-zinc-200">runpod-vllm</span> is a Python CLI and agent skill for OpenAI-compatible
-            vLLM servers on RunPod GPU Pods. It plans offline, asks before anything billable, checks readiness, runs a
-            smoke test, and confirms the Pod is gone when you destroy it.
+            <span className="text-zinc-200">RunPod vLLM Deployer</span> (<Code>runpod-vllm</Code>) is a free,
+            open-source CLI and AI coding-agent skill for deploying OpenAI-compatible vLLM servers on RunPod GPU Pods
+            over RunPod REST v2. Plan offline, approve before spend, verify readiness and smoke tests, and run a
+            verified GPU teardown.
           </p>
 
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
@@ -176,6 +185,59 @@ function Hero() {
             </span>
           </p>
         </div>
+      </div>
+    </section>
+  );
+}
+
+function SpecsTable() {
+  return (
+    <section id="specs" className="border-t border-white/[0.08]">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <Reveal>
+          <SectionHeading
+            eyebrow={`Specifications & Pricing · ${UPDATED_LABEL}`}
+            title="Verified specs for OpenAI-compatible vLLM on RunPod"
+          >
+            Built for engineers and coding agents who want a safe Python CLI for deploying OpenAI-compatible vLLM
+            servers on RunPod GPU Pods with predictable billing and verified teardown.
+          </SectionHeading>
+        </Reveal>
+
+        <Reveal className="mt-10">
+          <div className="overflow-x-auto rounded-xl border border-white/10">
+            <table className="w-full min-w-[40rem] text-left text-sm">
+              <caption className="sr-only">
+                RunPod vLLM Deployer specifications, pricing, RunPod REST v2 support, safety gates, and agent skill
+                capabilities ({UPDATED_LABEL})
+              </caption>
+              <thead className="bg-white/[0.03] text-xs text-zinc-400">
+                <tr>
+                  <th scope="col" className="w-48 px-4 py-3 font-medium">
+                    Capability
+                  </th>
+                  <th scope="col" className="w-72 px-4 py-3 font-medium">
+                    Specification
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Verified behavior
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.07]">
+                {specRows.map((row) => (
+                  <tr key={row.category} className="transition-colors duration-150 hover:bg-white/[0.03]">
+                    <th scope="row" className="px-4 py-3.5 align-top font-medium text-zinc-200">
+                      {row.category}
+                    </th>
+                    <td className="px-4 py-3.5 align-top font-mono text-[13px] text-lime-300">{row.spec}</td>
+                    <td className="px-4 py-3.5 align-top leading-relaxed text-zinc-400">{row.details}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -309,9 +371,10 @@ function Configuration() {
     <section className="border-t border-white/[0.08]">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
         <Reveal>
-          <SectionHeading eyebrow="Configuration" title="Six GPU profiles and a pinned image">
-            Profiles map to RunPod GPU type IDs. Sizing is approximate and model-specific: a profile name does not
-            promise that a model will fit.
+          <SectionHeading eyebrow="Configuration" title="Nine GPU profiles, raw SKU override, and a pinned image">
+            Built-in profiles map to RunPod GPU type IDs, and <Code>--gpu-type-id</Code> targets any other RunPod GPU
+            SKU directly. Sizing is approximate and model-specific: a profile name does not promise that a model will
+            fit.
           </SectionHeading>
           <ul className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {gpus.map((gpu) => (
@@ -390,6 +453,139 @@ function Configuration() {
   );
 }
 
+function Compare() {
+  return (
+    <section id="compare" className="border-t border-white/[0.08]">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Comparison"
+            title="How RunPod vLLM Deployer compares to alternatives"
+          >
+            An honest side-by-side look at <span className="text-zinc-200">OpenAI-compatible vLLM RunPod</span>{" "}
+            deployments across RunPod Web UI, RunPod Serverless vLLM, SkyPilot, Modal / Baseten / Replicate, and raw{" "}
+            <Code>runpodctl</Code> + SSH.
+          </SectionHeading>
+        </Reveal>
+
+        <Reveal className="mt-10">
+          <div className="overflow-x-auto rounded-xl border border-white/10">
+            <table className="w-full min-w-[58rem] text-left text-sm">
+              <caption className="sr-only">
+                Comparison of RunPod vLLM Deployer against RunPod Web UI, RunPod Serverless vLLM, SkyPilot, Modal,
+                Baseten, Replicate, and raw runpodctl with SSH
+              </caption>
+              <thead className="bg-white/[0.03] text-xs text-zinc-400">
+                <tr>
+                  <th scope="col" className="w-48 px-4 py-3 font-medium">
+                    Tool / Approach
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Cost transparency
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Dry-run &amp; billable gate
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Readiness &amp; smoke test
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Teardown verification
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Cold-start vs dedicated Pod
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Footprint
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.07]">
+                {comparisonRows.map((row) => (
+                  <tr
+                    key={row.tool}
+                    className={
+                      row.highlight
+                        ? "bg-lime-400/[0.06] transition-colors duration-150 hover:bg-lime-400/[0.09]"
+                        : "transition-colors duration-150 hover:bg-white/[0.03]"
+                    }
+                  >
+                    <th
+                      scope="row"
+                      className={
+                        row.highlight
+                          ? "px-4 py-3.5 align-top font-semibold text-lime-300"
+                          : "px-4 py-3.5 align-top font-medium text-zinc-200"
+                      }
+                    >
+                      {row.tool}
+                    </th>
+                    <td className="px-4 py-3.5 align-top leading-relaxed text-zinc-300">{row.pricing}</td>
+                    <td className="px-4 py-3.5 align-top leading-relaxed text-zinc-400">{row.dryRunGate}</td>
+                    <td className="px-4 py-3.5 align-top leading-relaxed text-zinc-400">{row.readinessSmoke}</td>
+                    <td className="px-4 py-3.5 align-top leading-relaxed text-zinc-400">{row.teardownVerify}</td>
+                    <td className="px-4 py-3.5 align-top leading-relaxed text-zinc-400">{row.coldStartTradeoff}</td>
+                    <td className="px-4 py-3.5 align-top leading-relaxed text-zinc-400">{row.footprint}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Reveal>
+
+        <Reveal className="mt-10">
+          <div className="rounded-xl border border-white/10 bg-zinc-900/40 p-5 sm:p-6">
+            <h3 className="text-base font-semibold text-zinc-100">
+              Honest trade-offs: when another tool is a better fit
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+              <Code>runpod-vllm</Code> is intentionally scoped to fast, auditable, ephemeral OpenAI-compatible vLLM
+              GPU Pods on RunPod. Pick a different tool when your workload needs any of the following:
+            </p>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+              {whenToUseOthers.map((item) => (
+                <li
+                  key={item.tool}
+                  className="rounded-lg border border-white/[0.08] bg-zinc-950/50 p-4 text-sm leading-relaxed"
+                >
+                  <p className="font-medium text-zinc-200">{item.tool}</p>
+                  <p className="mt-1.5 text-zinc-400">{item.reason}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Faq() {
+  return (
+    <section id="faq" className="border-t border-white/[0.08]">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <Reveal>
+          <SectionHeading eyebrow="FAQ" title="Common questions about RunPod vLLM Deployer">
+            Direct answers on pricing, offline planning, verified teardown, Serverless vs dedicated Pods, and AI agent
+            safety.
+          </SectionHeading>
+        </Reveal>
+
+        <dl className="mt-10 grid gap-4 md:grid-cols-2">
+          {faqItems.map((item, index) => (
+            <Reveal key={item.question} delay={(index % 2) * 60}>
+              <div className="h-full rounded-xl border border-white/10 bg-zinc-900/40 p-5 sm:p-6">
+                <dt className="text-base font-semibold leading-snug text-zinc-100">{item.question}</dt>
+                <dd className="mt-2.5 text-sm leading-relaxed text-zinc-400">{item.answer}</dd>
+              </div>
+            </Reveal>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
 function Agents() {
   return (
     <section id="agents" className="border-t border-white/[0.08]">
@@ -436,17 +632,22 @@ function Install() {
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-3xl">
           <Reveal>
-            <SectionHeading eyebrow="Install" title="Install, then plan before you spend">
-              Python 3.11 or newer. Each release has a wheel and a source distribution attached on GitHub.
+            <SectionHeading eyebrow="60-second quickstart" title="Install, then plan before you spend">
+              Python 3.11 or newer. Published on <ExternalLink href={links.pypi}>PyPI</ExternalLink> and{" "}
+              <ExternalLink href={links.releases}>GitHub Releases</ExternalLink> (v{VERSION}).
             </SectionHeading>
           </Reveal>
 
           <Reveal className="mt-8">
-            <Tabs defaultValue="wheel">
+            <Tabs defaultValue="pypi">
               <TabsList>
+                <TabsTrigger value="pypi">PyPI / uvx</TabsTrigger>
                 <TabsTrigger value="wheel">Release wheel</TabsTrigger>
                 <TabsTrigger value="source">From source</TabsTrigger>
               </TabsList>
+              <TabsContent value="pypi" className="panel-in">
+                <CommandBlock command={installPypi} label="Install runpod-vllm-deployer from PyPI or run with uvx" />
+              </TabsContent>
               <TabsContent value="wheel" className="panel-in">
                 <CommandBlock command={installWheel} label={`Install the v${VERSION} wheel with pip`} />
               </TabsContent>
@@ -571,9 +772,10 @@ function Footer() {
       title: "Project",
       items: [
         ["GitHub", links.repo],
+        ["PyPI", links.pypi],
         ["Releases", links.releases],
         ["Changelog", links.changelog],
-        ["Issues", links.issues],
+        ["harlo.dev", links.harlo],
       ],
     },
     {
@@ -581,8 +783,9 @@ function Footer() {
       items: [
         ["Security model", links.security],
         ["Troubleshooting", links.troubleshooting],
-        ["Agent skill", links.skill],
-        ["License", links.license],
+        ["Agent skill (skills.sh)", links.skillsSh],
+        ["License (Apache-2.0)", links.license],
+        ["Issues", links.issues],
       ],
     },
   ];
@@ -603,7 +806,8 @@ function Footer() {
             A safe, tested Python CLI for deploying and tearing down OpenAI-compatible vLLM servers on RunPod GPUs.
           </p>
           <p className="mt-4 text-xs leading-relaxed text-zinc-400">
-            Apache-2.0. Copyright 2026 Solomon Wakhungu.
+            Apache-2.0 · $0 open source · {UPDATED_LABEL}. Built by{" "}
+            <ExternalLink href={links.harlo}>Solomon Wakhungu</ExternalLink>.
           </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-3">
@@ -644,9 +848,12 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero />
+        <SpecsTable />
         <CommandsTable />
         <Safety />
         <Configuration />
+        <Compare />
+        <Faq />
         <Agents />
         <Install />
       </main>
