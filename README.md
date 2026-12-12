@@ -1,16 +1,28 @@
 # RunPod vLLM Deployer
 
+[![PyPI](https://img.shields.io/pypi/v/runpod-vllm-deployer.svg)](https://pypi.org/project/runpod-vllm-deployer/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](https://www.python.org/)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/1solomonwakhungu/runpod-vllm-deployer)](https://skills.sh/1solomonwakhungu/runpod-vllm-deployer)
 
-**Spin up and tear down OpenAI-compatible vLLM servers on RunPod GPU Pods without leaking GPU bills or debugging 502 startup errors.**
+**Free, open-source Python CLI and AI coding-agent skill for deploying OpenAI-compatible vLLM servers on RunPod GPU Pods without leaking GPU bills or debugging 502 startup errors.**
 
-A lightweight Python CLI (`httpx` + `typer`, zero daemon, zero SSH) and portable AI Agent Skill built for RunPod REST API v2. Plan offline, confirm before anything billable, verify `/health` + `/v1/models` + a deterministic chat smoke test, and confirm the Pod is actually gone before local state is removed.
+A lightweight, safe GPU deployment CLI (`httpx` + `typer`, zero daemon, zero SSH) built natively for **RunPod REST API v2** (`Updated 2026`, `v0.2.0`). Run an offline dry-run plan before spending anything, confirm before billable actions, verify `/health` + `/v1/models` + a deterministic 4-token OpenAI-compatible `/v1/chat/completions` smoke test, and confirm RunPod GPU teardown before local state is removed.
 
-[Project Site](https://vllm.harlo.dev) | [Quickstart](docs/quickstart.md) | [Configuration](docs/configuration.md) | [Security Model](docs/security.md) | [Agent Skill](https://skills.sh/1solomonwakhungu/runpod-vllm-deployer)
+[Project Site (vllm.harlo.dev)](https://vllm.harlo.dev) | [PyPI](https://pypi.org/project/runpod-vllm-deployer/) | [Quickstart](docs/quickstart.md) | [Configuration](docs/configuration.md) | [Security Model](docs/security.md) | [Agent Skill](https://skills.sh/1solomonwakhungu/runpod-vllm-deployer) | [harlo.dev](https://harlo.dev)
 
-> **Billing note:** RunPod GPU Pods are billable until terminated. Review [RunPod's live GPU pricing](https://www.runpod.io/pricing) before confirming a deploy.
+> **Billing note:** RunPod vLLM Deployer itself is `$0 / Free / Open Source` (Apache-2.0). RunPod GPU Pods are billable until terminated; review [RunPod's live GPU pricing](https://www.runpod.io/pricing) before confirming a deploy.
+
+## At a glance (Updated 2026)
+
+- **Pricing & license:** `$0 / Free / Open Source CLI` (Apache-2.0). No SaaS seat fees, no platform markup, no control plane; you pay only standard RunPod GPU rates.
+- **RunPod REST v2 native:** Defaults to `https://api.runpod.io/v2` (following the 2026-11-15 v1 retirement), automatically migrates legacy v1 state files on `status`/`destroy`, and retries HTTP 429 responses with backoff.
+- **Offline dry-run plan:** `runpod-vllm plan` validates every flag and prints the exact redacted RunPod REST v2 payload with **no `RUNPOD_API_KEY` and no network call**.
+- **Billable confirmation gate:** Only `deploy` creates a billable Pod and only `destroy` removes one; both prompt interactively unless you explicitly pass `--yes` (`-y`).
+- **OpenAI-compatible vLLM readiness & smoke test:** `wait` polls `/health` and non-empty `/v1/models` to prevent `.proxy.runpod.net` 502 races; `smoke-test` sends a deterministic 4-token `/v1/chat/completions` request and prints `export OPENAI_BASE_URL=...`.
+- **Verified RunPod GPU teardown:** Writes atomic mode-`0600` `.runpod-vllm-state.json` (zero secrets) right after creation; `destroy` polls RunPod until HTTP 404 or `TERMINATED` before deleting local state.
+- **GPU coverage & pinned image:** 9 built-in `--gpu` profiles (`RTX4090`, `RTX5090`, `A6000`, `A40`, `L40S`, `A100`, `H100`, `H200`, `B200`) plus raw `--gpu-type-id` (1 to 8 GPUs) and pinned default `vllm/vllm-openai:v0.19.1` (`:latest` rejected).
+- **AI coding-agent skill:** Portable `runpod-vllm-gpu-deploy` Agent Skill (`skills.sh` + Claude Code project skill) with hard approval boundaries and stable exit codes (`0`, `2-8`).
 
 ---
 
@@ -91,22 +103,27 @@ Example output (offline; no API call):
 
 Python 3.11 or newer is required.
 
-### Release wheel (v0.1.0)
-
-Each release on the [Releases page](https://github.com/1solomonwakhungu/runpod-vllm-deployer/releases) includes a wheel and source distribution:
-
-```bash
-python -m pip install https://github.com/1solomonwakhungu/runpod-vllm-deployer/releases/download/v0.1.0/runpod_vllm_deployer-0.1.0-py3-none-any.whl
-runpod-vllm --help
-```
-
-<!-- Move this block above "Release wheel" once v0.1.0 is published to PyPI via RELEASING.md -->
-### PyPI (once published)
+### PyPI (recommended)
 
 ```bash
 python -m pip install runpod-vllm-deployer
 # Or run offline planning with uvx without creating a virtualenv:
 uvx --from runpod-vllm-deployer runpod-vllm plan --model Qwen/Qwen3-8B --gpu A40
+```
+
+### AI Agent Skill (Claude Code and Agent Skills-compatible agents)
+
+```bash
+npx skills add 1solomonwakhungu/runpod-vllm-deployer --skill runpod-vllm-gpu-deploy
+```
+
+### Release wheel (v0.2.0)
+
+Each release on the [Releases page](https://github.com/1solomonwakhungu/runpod-vllm-deployer/releases) includes a wheel and source distribution:
+
+```bash
+python -m pip install https://github.com/1solomonwakhungu/runpod-vllm-deployer/releases/download/v0.2.0/runpod_vllm_deployer-0.2.0-py3-none-any.whl
+runpod-vllm --help
 ```
 
 ### From source
@@ -192,13 +209,22 @@ For unattended runs after reviewing the plan, pass `--yes` (`-y`) to `deploy` or
 
 ## How it compares
 
-| Approach | Setup footprint | Offline plan + secret redaction | vLLM readiness + smoke test | Verified teardown | AI Agent Skill |
-| --- | --- | --- | --- | --- | --- |
-| **`runpod-vllm-deployer`** | 2 Python deps (`httpx`, `typer`), zero daemon | Yes | Yes (`/health`, `/v1/models`, chat completion) | Yes (polls until 404 or `TERMINATED`) | Yes (`skills.sh` + Claude Code) |
-| **RunPod Web UI / `runpodctl`** | Browser or Go CLI | No | Manual | Manual | No |
-| **SkyPilot / dstack** | Multi-cloud stack or control-plane server | YAML config | Custom script | Orchestrator-managed | No |
+| Approach | Pricing & cost transparency | Offline dry-run plan & billable gate | vLLM readiness & OpenAI smoke test | Verified teardown | Cold-start vs dedicated Pod | Footprint |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`runpod-vllm-deployer`** | `$0` open source (Apache-2.0); pay only RunPod Pod rates | Yes: offline `plan` + interactive confirmation (`--yes` opt-in) | Built-in `/health`, `/v1/models`, and 4-token `/v1/chat/completions` | Yes: polls until 404 or `TERMINATED` before removing state | Dedicated GPU Pod: zero cold starts once warm; bills while running | 2 Python deps (`httpx`, `typer`), zero daemon, zero SSH, Agent Skill |
+| **RunPod Web UI / manual Pods** | Included with RunPod; pay RunPod Pod rates | No offline plan or redacted payload diff | Manual browser checks or ad-hoc `curl` | Manual click in dashboard; easy to leave Pods billing | Dedicated GPU Pod: zero cold starts once warm; bills while running | Browser console; not scriptable or agent-safe |
+| **RunPod Serverless vLLM** | Pay-per-second active GPU + RunPod Serverless worker rates | Template / endpoint config; no offline CLI dry-run gate | Managed worker queue; custom health/smoke checks | Scales to zero automatically (`min workers = 0`) | Scale-to-zero saves idle spend, but adds cold-start latency | Managed RunPod Serverless API and worker templates |
+| **SkyPilot** | Open source (Apache-2.0); pay underlying cloud GPU rates | YAML task config + `sky launch` confirmation | User-defined serve readiness probe in YAML | Orchestrator-managed cluster state and autostop | Dedicated VMs/Pods across clouds; autostop mitigates idle cost | Multi-cloud orchestrator with local controller/state DB and SSH |
+| **Modal / Baseten / Replicate** | Managed platform per-second GPU/token pricing | Platform CLI deploy; no RunPod REST payload inspection | Platform-managed routing and health checks | Platform-managed autoscaling and scale-to-zero | Fast autoscaling and scale-to-zero; less raw Pod/vLLM control | Hosted SaaS control plane and provider-specific SDK |
+| **Raw `runpodctl` + SSH** | Free RunPod CLI; pay RunPod Pod rates | No offline vLLM payload validation or secret redaction | Manual SSH startup, log tailing, and `curl` tests | Fire-and-forget remove; no local state or absence polling | Dedicated GPU Pod: full manual control, high operator toil | Go binary + manual SSH/container scripts |
 
 Use `runpod-vllm-deployer` when you want a fast, auditable, RunPod-native CLI for ephemeral OpenAI-compatible vLLM Pods without standing up a multi-cloud orchestrator.
+
+**When another tool is a better fit:**
+- Choose **RunPod Serverless vLLM** for spiky or intermittent traffic where scale-to-zero matters more than eliminating cold-start latency or tuning raw `vllm serve` Pod flags.
+- Choose **SkyPilot** when you need multi-cloud GPU orchestration across AWS, GCP, Lambda, Kubernetes, and RunPod with spot recovery or job queues.
+- Choose **Modal / Baseten / Replicate** when you want managed multi-region autoscaling and zero container lifecycle management.
+- Choose **RunPod Web UI** or **raw `runpodctl` + SSH** for interactive notebooks or live SSH debugging rather than a repeatable OpenAI-compatible vLLM endpoint.
 
 ## Commands
 
@@ -218,7 +244,7 @@ The default state file is `.runpod-vllm-state.json`. Pass `--state-path PATH` be
 
 ## Supported GPUs and configuration
 
-Supported `--gpu` profiles: `A40`, `L40S`, `A100` (SXM4 80GB), `H100` (80GB HBM3), `H200`, and `B200` (1 to 8 GPUs with validated `--tensor-parallel-size`).
+Supported built-in `--gpu` profiles (9 total): `RTX4090`, `RTX5090`, `A6000`, `A40`, `L40S`, `A100` (SXM4 80GB), `H100` (80GB HBM3), `H200`, and `B200` (1 to 8 GPUs with validated `--tensor-parallel-size`). Target any other RunPod GPU SKU directly with `--gpu-type-id`.
 
 - **Pinned default image:** `vllm/vllm-openai:v0.19.1`. Override with `--image REPOSITORY:TAG` (`:latest` is rejected).
 - **vLLM & placement options:** `--revision`, `--max-model-len`, `--gpu-memory-utilization`, `--dtype`, `--quantization`, `--kv-cache-dtype`, `--trust-remote-code`, `--reasoning-parser`, `--container-disk-gb`, `--volume-gb`, `--min-vcpu-per-gpu`, `--min-ram-per-gpu`, `--cloud-type` (`SECURE` or `COMMUNITY`), repeatable `--data-center`, `--port`, and repeatable `--env KEY=VALUE`.
@@ -275,4 +301,4 @@ Individual targets: `make test`, `make lint`, `make format`, `make typecheck`. R
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), then run `make check` before opening a pull request. Report vulnerabilities via [SECURITY.md](SECURITY.md).
 
-Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Solomon Wakhungu.
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 [Solomon Wakhungu](https://harlo.dev) · [vllm.harlo.dev](https://vllm.harlo.dev) · [PyPI](https://pypi.org/project/runpod-vllm-deployer/).
